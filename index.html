@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLVRKE Audio — LIQU1D v1.0.0 | MPC Standalone + VST3 / AU / CLAP Synth</title>
+  <meta name="description" content="LIQU1D v1.0.0 by CLVRKE — A 5-theme translucent retro handheld synthesizer built for DnB, 90s Jungle & UKG. 350 presets, full MPC 3.11+ MPE, Clouds-inspired granulator. Akai MPC Standalone + Windows & macOS DAWs. 100% DRM-Free." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://clvrk3.github.io/" />
+  <meta property="og:title" content="CLVRKE // LIQU1D v1.0.0 — Translucent Handheld Synth (MPC Standalone + VST3 / AU / CLAP)" />
+  <meta property="og:description" content="Built for DnB, 90s Jungle & UKG. 350 factory presets, 5 live-swappable translucent shell themes, full MPC 3.11+ pad MPE, Clouds-inspired granular chamber & 6-slot Mod Matrix. 100% DRM-Free." />
+  <meta property="og:image" content="https://clvrk3.github.io/assets/cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CLVRKE // LIQU1D v1.0.0 — MPC Standalone + Desktop Synth" />
+  <meta name="twitter:description" content="350 presets for DnB, Jungle & UKG • 5 translucent shell colors • Full MPE • MPC Standalone + Windows + macOS • DRM-Free." />
+  <meta name="twitter:image" content="https://clvrk3.github.io/assets/cover.png" />
+
+  <style>
+    :root {
+      --bg: #090614;
+      --bg-2: #110b24;
+      --card: rgba(20, 14, 42, 0.78);
+      --card-solid: #150f2b;
+      --text: #f3f5ff;
+      --muted: #b6b8d6;
+      --accent: #a66cff;
+      --accent-2: #6cffc4;
+      --glow: rgba(138, 72, 255, 0.34);
+      --border: rgba(176, 134, 255, 0.28);
+      --border-strong: rgba(108, 255, 196, 0.55);
+      --radius: 20px;
+      --max: 1120px;
+    }
+
+    [data-theme="red"] {
+      --bg: #13060c;
+      --bg-2: #220b15;
+      --card: rgba(38, 12, 24, 0.80);
+      --card-solid: #240c18;
+      --accent: #ff4f7b;
+      --accent-2: #ffd166;
+      --glow: rgba(255, 62, 110, 0.34);
+      --border: rgba(255, 108, 146, 0.30);
+      --border-strong: rgba(255, 209, 102, 0.55);
+    }
+
+    [data-theme="green"] {
+      --bg: #05120e;
+      --bg-2: #0a221a;
+      --card: rgba(10, 34, 26, 0.80);
+      --card-solid: #0c241b;
+      --accent: #2ee59d;
+      --accent-2: #7cf7ff;
+      --glow: rgba(46, 229, 157, 0.30);
+      --border: rgba(74, 238, 174, 0.30);
+      --border-strong: rgba(124, 247, 255, 0.55);
+    }
+
+    [data-theme="glacier"] {
+      --bg: #061019;
+      --bg-2: #0c1f30;
+      --card: rgba(12, 30, 48, 0.80);
+      --card-solid: #0d2034;
+      --accent: #52d1ff;
+      --accent-2: #9bffd6;
+      --glow: rgba(82, 209, 255, 0.32);
+      --border: rgba(108, 218, 255, 0.30);
+      --border-strong: rgba(155, 255, 214, 0.55);
+    }
+
+    [data-theme="blue"] {
+      --bg: #060a1c;
+      --bg-2: #0d1638;
+      --card: rgba(14, 24, 62, 0.82);
+      --card-solid: #0f193f;
+      --accent: #5b8cff;
+      --accent-2: #6cffc4;
+      --glow: rgba(91, 140, 255, 0.36);
+      --border: rgba(118, 160, 255, 0.32);
+      --border-strong: rgba(108, 255, 196, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(900px 520px at 18% -6%, var(--glow), transparent 62%),
+        radial-gradient(760px 460px at 86% 6%, rgba(108, 255, 196, 0.14), transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 52%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.35s ease;
+    }
+
+    /* Subtle translucent PCB grid texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at 50% 25%, black 30%, transparent 82%);
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 6, 20, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1rem;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      box-shadow: 0 0 18px var(--glow);
+    }
+    .brand span.sub {
+      color: var(--accent-2);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Shell Color Switcher */
+    .shell-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+    }
+    .shell-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 4px 0 6px;
+      text-transform: uppercase;
+    }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .swatch:hover { transform: translateY(-1px); }
+    .swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 12px rgba(255,255,255,0.45);
+      transform: scale(1.06);
+    }
+    .sw-p { background: linear-gradient(135deg, #8b45ff, #4c1d95); }
+    .sw-r { background: linear-gradient(135deg, #f43f5e, #881337); }
+    .sw-g { background: linear-gradient(135deg, #10b981, #065f46); }
+    .sw-l { background: linear-gradient(135deg, #38bdf8, #0369a1); }
+    .sw-b { background: linear-gradient(135deg, #3b82f6, #1e3a8a); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 750;
+      font-size: 0.96rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6b35ff);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 8px 30px var(--glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 38px var(--glow);
+    }
+    .btn-lg {
+      padding: 15px 30px;
+      font-size: 1.06rem;
+      border-radius: 14px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.11);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 38px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-2);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.1rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.06;
+      margin-bottom: 16px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(90deg, #ffffff 0%, var(--accent-2) 55%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p.lead {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: clamp(1.02rem, 2.1vw, 1.18rem);
+    }
+    .hero p.lead strong { color: var(--text); }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .trust-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .trust-row span::before {
+      content: "✓ ";
+      color: var(--accent-2);
+      font-weight: 900;
+    }
+
+    /* Hero Cover Frame */
+    .hero-frame {
+      position: relative;
+      border-radius: 24px;
+      padding: 10px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.6), 0 0 70px var(--glow);
+      overflow: hidden;
+    }
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+
+    /* Sections */
+    section {
+      padding: 52px 0;
+    }
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 32px;
+    }
+    .sec-head .kicker {
+      color: var(--accent-2);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .sec-head p { color: var(--muted); }
+
+    /* Grids */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .card .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(108, 255, 196, 0.12);
+      border: 1px solid rgba(108, 255, 196, 0.35);
+      color: var(--accent-2);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Preset Banks */
+    .bank-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bank-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bank-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(166, 108, 255, 0.22);
+      border: 1px solid var(--border);
+      color: #fff;
+    }
+    .bank-count {
+      font-weight: 800;
+      color: var(--accent-2);
+      font-size: 0.88rem;
+    }
+
+    /* Gallery */
+    .shot {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .shot figcaption {
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .shot figcaption strong { color: var(--text); }
+
+    /* Specs / Compatibility Box */
+    .callout {
+      background: linear-gradient(135deg, rgba(166, 108, 255, 0.14), rgba(108, 255, 196, 0.07));
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 32px;
+    }
+    .callout ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .callout li {
+      color: var(--muted);
+      padding-left: 22px;
+      position: relative;
+      font-size: 0.95rem;
+    }
+    .callout li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-2);
+      font-weight: 900;
+    }
+    .callout li strong { color: var(--text); }
+
+    /* Final CTA Banner */
+    .final-cta {
+      text-align: center;
+      padding: 46px 28px;
+      border-radius: 26px;
+      background:
+        radial-gradient(600px 260px at 50% 0%, var(--glow), transparent 72%),
+        var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+    .price-pill {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(108, 255, 196, 0.14);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-2);
+      font-weight: 850;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+    .final-cta h2 {
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .final-cta p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 26px;
+    }
+
+    footer {
+      padding: 34px 0 46px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+    footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 940px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding-top: 36px; }
+      .shell-label { display: none; }
+      .callout { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <img src="assets/favicon.png" alt="CLVRKE LIQU1D icon" />
+        <span>CLVRKE <span class="sub">// LIQU1D</span></span>
+      </a>
+      <div class="nav-right">
+        <div class="shell-switcher" aria-label="Switch translucent shell theme">
+          <span class="shell-label">Shell</span>
+          <button class="swatch sw-p active" data-set-theme="purple" title="Atomic Purple">P</button>
+          <button class="swatch sw-r" data-set-theme="red" title="Atomic Red">R</button>
+          <button class="swatch sw-g" data-set-theme="green" title="Atomic Green">G</button>
+          <button class="swatch sw-l" data-set-theme="glacier" title="Glacier Light Blue">L</button>
+          <button class="swatch sw-b" data-set-theme="blue" title="Royal Blue">B</button>
+        </div>
+        <a class="btn btn-primary" href="https://tclarke.gumroad.com/l/liqu1d" target="_blank" rel="noopener">
+          Get LIQU1D — £15 →
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">Built for DnB • 90s Jungle • UKG &nbsp;|&nbsp; v1.0.0</div>
+      <h1><span class="grad">LIQU1D</span> by CLVRKE</h1>
+      <p class="lead">
+        A <strong>5-theme translucent retro handheld synthesizer</strong> built natively for
+        <strong>Akai MPC Standalone</strong> AND <strong>Windows / macOS DAWs</strong> (VST3, AU, CLAP &amp; Standalone).
+        350 loudness-balanced presets, full MPC 3.11+ pad MPE, Clouds-inspired granular chamber &amp; 6-slot Mod Matrix.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="https://tclarke.gumroad.com/l/liqu1d" target="_blank" rel="noopener">
+          Get LIQU1D v1.0.0 (£15 / ~$19) →
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#presets">
+          Explore 350 Presets &amp; Specs
+        </a>
+      </div>
+      <div class="trust-row">
+        <span>100% DRM-Free (No iLok / No Logins)</span>
+        <span>All 4 Formats Included</span>
+        <span>Free v1.x Updates via Gumroad</span>
+      </div>
+
+      <div class="hero-frame">
+        <img src="assets/cover.png" alt="CLVRKE LIQU1D v1.0.0 — Translucent Handheld Synth for Akai MPC Standalone and Desktop DAWs" />
+      </div>
+    </section>
+
+    <!-- ALL 4 FORMATS -->
+    <section id="formats">
+      <div class="sec-head">
+        <div class="kicker">One Bundle • Every Studio</div>
+        <h2>4 Formats Included in One Download</h2>
+        <p>Write on your MPC Standalone on the couch, finish in FL Studio, Ableton, Logic, or Reaper — exact same engine and 350 presets.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <span class="tag">MPC STANDALONE</span>
+          <h3>ARM32 &amp; ARM64</h3>
+          <p>MPC Live, Live II, Live III, One, One+, X, X SE, Key 37, Key 61, Force &amp; XL. Runs natively on MPC OS 3.10.1+ (3.11+ for pad MPE).</p>
+        </div>
+        <div class="card">
+          <span class="tag">WINDOWS x64</span>
+          <h3>VST3 • CLAP • App</h3>
+          <p>Pure infinite-DPI vector desktop UI with live 350-preset search, on-screen mini keys, 8 user slots &amp; 4 MPE templates.</p>
+        </div>
+        <div class="card">
+          <span class="tag">macOS UNIVERSAL</span>
+          <h3>AU • VST3 • CLAP</h3>
+          <p>Apple Silicon &amp; Intel universal builds plus guided <code>.pkg</code> installer. Passes Apple <code>auval</code> validation for Logic &amp; DAWs.</p>
+        </div>
+        <div class="card">
+          <span class="tag">QUICK-START PDF</span>
+          <h3>1-Page Visual Guide</h3>
+          <p>Step-by-step install notes, MPC External Plugin checklist, 5-theme shortcuts &amp; MPE pad setup included right in the bundle.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 350 PRESETS -->
+    <section id="presets">
+      <div class="sec-head">
+        <div class="kicker">350 Loudness-Balanced Factory Presets</div>
+        <h2>Tailored for Liquid DnB, 90s Jungle &amp; UKG</h2>
+        <p>Click-free 6 ms crossfade switching, smooth MPC touch browser, 1-tap native LIST menu, 5-page GRID, and 16 persistent 1UP Heart Favourites.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">PD</span><span class="bank-count">68 Pads</span></div>
+          <p>Liquid DnB clouds, 90s Jungle pads (Bukem / Good Looking / Peshay vibes), MPE pressure halos &amp; tape pads.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">KY</span><span class="bank-count">58 Keys</span></div>
+          <p>Warm Rhodes, classic UKG organs, DX7/FM crystal EPs, Wurli &amp; dusty lo-fi pianos.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">PL</span><span class="bank-count">52 Plucks</span></div>
+          <p>90s Jungle &amp; UKG rave piano stabs, ethereal harps, dub chords, kalimba &amp; koto.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">BL</span><span class="bank-count">36 Bells</span></div>
+          <p>Crystal chimes, granular shimmer bells, 8-bit retro bells, glass harmonica &amp; music boxes.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">BS</span><span class="bank-count">36 Basses</span></div>
+          <p>Liquid Reese, Amen sub glides, UKG organ/sub basses, MPE growl basses, 808 rollers &amp; FM bass.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">LD</span><span class="bank-count">36 Leads</span></div>
+          <p>Expressive MPE leads, retro handheld chiptune leads, rave hoovers, liquid whistles &amp; flutes.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">FX</span><span class="bank-count">34 Sound FX</span></div>
+          <p>Retro arcade SFX (1-Up, Coin, Warp, Laser), dub sirens, sub drops, risers &amp; tape rain.</p>
+        </div>
+        <div class="card bank-card">
+          <div class="bank-top"><span class="bank-code">AR</span><span class="bank-count">30 Arps / Seq</span></div>
+          <p>Instant rhythmic phrases, acid/jungle step sequences &amp; Marbles-inspired generative loops.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENGINE & UI GALLERY -->
+    <section id="gallery">
+      <div class="sec-head">
+        <div class="kicker">184 Parameters • Deep Touch UI</div>
+        <h2>Inside the Handheld Shell</h2>
+        <p>Tap <strong>P / R / G / L / B</strong> live on screen to switch shell colors anytime — even try the switcher in the header above.</p>
+      </div>
+      <div class="grid-2">
+        <figure class="shot">
+          <img src="assets/tui-home.png" alt="LIQU1D MPC Home Screen with Translucent Handheld Controls and Preset Browser" loading="lazy" />
+          <figcaption><strong>HOME &amp; 1UP Browser:</strong> Dual XY thumbsticks (Cutoff/Reso &amp; Attack/Release), D-pad navigation, 1-tap LIST, GRID &amp; 16 1UP Heart Favourites.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/tui-grain.png" alt="LIQU1D Clouds-Inspired Stereo Granular Chamber" loading="lazy" />
+          <figcaption><strong>Clouds-Inspired Granular Chamber:</strong> 2.0s stereo buffer with Freeze, Pitch, Density, Size, Spray, Texture &amp; Shimmer feedback.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/tui-mod.png" alt="LIQU1D 6-Slot Interactive Mod Matrix" loading="lazy" />
+          <figcaption><strong>6×12×16 Interactive Mod Matrix:</strong> Route LFOs, Envelopes, Velocity, Aftertouch, MPE Pressure &amp; MPE Slide to 16 synth &amp; FX targets.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/tui-marbl.png" alt="LIQU1D Marbles-Inspired Generative Sequencer" loading="lazy" />
+          <figcaption><strong>Marbles Generative Engine + Performance Suite:</strong> Alongside 1-tap UKG/Jungle Chords, Harp Strum, Arp, 8-Step Seq &amp; Dual FX Racks.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- COMPATIBILITY & ABOUT -->
+    <section id="specs">
+      <div class="grid-2">
+        <div class="callout">
+          <h3>Compatibility &amp; Honest Notes</h3>
+          <ul>
+            <li><strong>Akai MPC Standalone:</strong> Requires <strong>MPC OS 3.10.1+</strong> (3.11+ recommended for native pad MPE). Enable <em>Preferences → Enhancements (Beta) → External Plugin Support</em> and copy <code>CLVRKE - VST - LIQU1D</code> into <code>VST2 Plugins</code>.</li>
+            <li><strong>MPC Sample:</strong> As an instrument plugin, LIQU1D does not run on the MPC Sample (which supports Knob FX audio effects only).</li>
+            <li><strong>macOS Builds:</strong> Universal Apple Silicon + Intel, passes <code>auval</code>. Currently ad-hoc signed with a 1-line Terminal note in the Quick-Start PDF — a free notarized macOS update will be emailed to all buyers once Apple notarization is added.</li>
+            <li><strong>Zero DRM:</strong> Unzip and make music. No iLok, no cloud activation, no subscriptions.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <h3>About CLVRKE Audio</h3>
+          <p style="color: var(--muted); margin-top: 10px;">
+            Independent audio tools built for hands-on hardware and DAW beatmakers — from the creator of
+            <strong style="color: var(--text);">Warpline</strong> and <strong style="color: var(--text);">LIQU1D</strong>.
+          </p>
+          <ul>
+            <li><strong>Built for real MPC sessions:</strong> Tested extensively on MPC Live III hardware for low CPU load and tactile touch + Q-Link control.</li>
+            <li><strong>Community-first pricing:</strong> Priced at <strong>£15 (~$19 USD)</strong> for all 4 formats so anyone can grab it and make tunes.</li>
+            <li><strong>Free v1.x updates:</strong> New presets and improvements are delivered automatically to your Gumroad Library.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section>
+      <div class="final-cta">
+        <div class="price-pill">£15 GBP (~$19 USD) • Instant DRM-Free Download</div>
+        <h2>Ready to Load LIQU1D on Your MPC &amp; DAW?</h2>
+        <p>Includes Akai MPC Standalone (ARM32 + ARM64), Windows x64 (VST3/CLAP/Standalone), macOS Universal (AU/VST3/CLAP/Standalone + .pkg), 350 presets &amp; Quick-Start PDF.</p>
+        <a class="btn btn-primary btn-lg" href="https://tclarke.gumroad.com/l/liqu1d" target="_blank" rel="noopener">
+          Get LIQU1D v1.0.0 on Gumroad →
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>
+      <strong>CLVRKE Audio</strong> — LIQU1D v1.0.0 &amp; Warpline &nbsp;•&nbsp;
+      <a href="https://tclarke.gumroad.com/l/liqu1d" target="_blank" rel="noopener">Gumroad Storefront</a>
+    </p>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('[data-set-theme]');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.documentElement.setAttribute('data-theme', btn.dataset.setTheme);
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
