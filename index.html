@@ -310,6 +310,109 @@
       font-weight: 900;
     }
 
+    /* Audio Demo Player */
+    .audio-bar {
+      max-width: 780px;
+      margin: 0 auto 28px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.42), 0 0 32px var(--glow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      backdrop-filter: blur(12px);
+    }
+    .play-btn {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.32);
+      background: linear-gradient(135deg, var(--accent), #6b35ff);
+      color: #fff;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--glow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .play-btn:hover { transform: scale(1.06); }
+    .audio-meta { flex: 1; min-width: 0; }
+    .audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .audio-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audio-title span {
+      color: var(--accent-2);
+      font-weight: 700;
+      margin-left: 6px;
+      font-size: 0.82rem;
+    }
+    .audio-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .scrub-wrap {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .scrub-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.08s linear;
+    }
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+      flex-shrink: 0;
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+    }
+    .audio-bar.playing .eq-bars { opacity: 1; }
+    .eq-bars i {
+      display: block;
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent-2);
+    }
+    .audio-bar.playing .eq-bars i {
+      animation: eqBounce 0.75s ease-in-out infinite alternate;
+    }
+    .audio-bar.playing .eq-bars i:nth-child(2) { animation-delay: 0.16s; }
+    .audio-bar.playing .eq-bars i:nth-child(3) { animation-delay: 0.32s; }
+    .audio-bar.playing .eq-bars i:nth-child(4) { animation-delay: 0.48s; }
+    @keyframes eqBounce {
+      0% { height: 5px; }
+      100% { height: 22px; }
+    }
+
     /* Hero Cover Frame */
     .hero-frame {
       position: relative;
@@ -586,6 +689,21 @@
         <span>Free v1.x Updates via Gumroad</span>
       </div>
 
+      <div class="audio-bar" id="audioBar">
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play LIQU1D audio demo">▶</button>
+        <div class="audio-meta">
+          <div class="audio-top">
+            <div class="audio-title">Hear LIQU1D in Action <span>DnB / Jungle / UKG Studio Demo</span></div>
+            <div class="audio-time" id="audioTime">0:00 / 1:00</div>
+          </div>
+          <div class="scrub-wrap" id="scrubWrap" role="slider" aria-label="Seek audio demo" tabindex="0">
+            <div class="scrub-fill" id="scrubFill"></div>
+          </div>
+        </div>
+        <div class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <audio id="demoAudio" preload="metadata" src="assets/liqu1d-demo.mp3"></audio>
+      </div>
+
       <div class="hero-frame">
         <img src="assets/cover.png" alt="CLVRKE LIQU1D v1.0.0 — Translucent Handheld Synth for Akai MPC Standalone and Desktop DAWs" />
       </div>
@@ -747,6 +865,65 @@
         buttons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       });
+    });
+
+    const audio = document.getElementById('demoAudio');
+    const bar = document.getElementById('audioBar');
+    const playBtn = document.getElementById('playBtn');
+    const scrubWrap = document.getElementById('scrubWrap');
+    const scrubFill = document.getElementById('scrubFill');
+    const timeEl = document.getElementById('audioTime');
+
+    function fmt(s) {
+      if (!isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener('play', () => {
+      bar.classList.add('playing');
+      playBtn.textContent = '❚❚';
+      playBtn.setAttribute('aria-label', 'Pause LIQU1D audio demo');
+    });
+
+    audio.addEventListener('pause', () => {
+      bar.classList.remove('playing');
+      playBtn.textContent = '▶';
+      playBtn.setAttribute('aria-label', 'Play LIQU1D audio demo');
+    });
+
+    audio.addEventListener('ended', () => {
+      bar.classList.remove('playing');
+      playBtn.textContent = '▶';
+      scrubFill.style.width = '0%';
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      const dur = audio.duration || 60;
+      const pct = Math.min(100, (audio.currentTime / dur) * 100);
+      scrubFill.style.width = pct + '%';
+      timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(dur);
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      timeEl.textContent = '0:00 / ' + fmt(audio.duration || 60);
+    });
+
+    scrubWrap.addEventListener('click', (e) => {
+      const rect = scrubWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const dur = audio.duration || 60;
+      audio.currentTime = ratio * dur;
+      if (audio.paused) audio.play();
     });
   </script>
 </body>
